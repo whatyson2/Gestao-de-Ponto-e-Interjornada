@@ -282,13 +282,6 @@
       background: #ffffff;
     }
 
-    .custom-break-wrapper {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
     .result-box {
       background: var(--accent-soft);
       border: 1.5px solid var(--accent-border);
@@ -507,16 +500,9 @@
             <input type="time" id="inputEntry" value="08:00" oninput="calculateAll()">
           </div>
           <div class="form-group">
-            <label for="breakSelect">Tempo de Intervalo</label>
-            <select id="breakSelect" onchange="handleBreakSelectChange()">
-              <option value="60" selected>1 hora (padrão)</option>
-              <option value="custom">Adicionar manualmente...</option>
-            </select>
+            <label for="inputBreakTime">Tempo de Intervalo (1h padrão)</label>
+            <input type="time" id="inputBreakTime" value="01:00" oninput="calculateAll()">
           </div>
-        </div>
-        <div id="customBreakContainer" class="custom-break-wrapper hidden">
-          <label for="customBreakTime">Informe o tempo de intervalo (HH:MM):</label>
-          <input type="time" id="customBreakTime" value="01:00" oninput="calculateAll()">
         </div>
       </div>
 
@@ -655,8 +641,7 @@
         btn.classList.toggle('active', Number(btn.dataset.regime) === regime);
       });
 
-      document.getElementById('breakSelect').value = '60';
-      document.getElementById('customBreakContainer').classList.add('hidden');
+      document.getElementById('inputBreakTime').value = '01:00';
       calculateAll();
     }
 
@@ -669,25 +654,6 @@
       calculateAll();
     }
 
-    function handleBreakSelectChange() {
-      const selectVal = document.getElementById('breakSelect').value;
-      const customContainer = document.getElementById('customBreakContainer');
-      if (selectVal === 'custom') {
-        customContainer.classList.remove('hidden');
-      } else {
-        customContainer.classList.add('hidden');
-      }
-      calculateAll();
-    }
-
-    function getSelectedBreakMinutes() {
-      const selectVal = document.getElementById('breakSelect').value;
-      if (selectVal === 'custom') {
-        return timeToMinutes(document.getElementById('customBreakTime').value);
-      }
-      return 60;
-    }
-
     function calculateAll() {
       const workMin = REGIMES[currentRegime].workMin;
       let entryMin = 0;
@@ -695,7 +661,7 @@
 
       if (currentCalcMode === 'simple') {
         entryMin = timeToMinutes(document.getElementById('inputEntry').value);
-        breakMin = getSelectedBreakMinutes();
+        breakMin = timeToMinutes(document.getElementById('inputBreakTime').value);
       } else {
         entryMin = timeToMinutes(document.getElementById('punch1').value);
         const outLunch = timeToMinutes(document.getElementById('punch2').value);
